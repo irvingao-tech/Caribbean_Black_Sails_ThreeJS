@@ -17,7 +17,7 @@ export const grain=texture((c,n)=>{
 })
 export const mat=(color,extra={})=>new T.MeshPhongMaterial({color,map:grain,bumpMap:grain,bumpScale:.012,specular:0x555965,shininess:24,side:T.DoubleSide,...extra})
 function surface(file) {
- let m=new T.TextureLoader().load('/'+file+'.png',()=>window.dispatchEvent(new Event('resize')))
+ let m=new T.TextureLoader().load(import.meta.env.BASE_URL+file+'.png',()=>window.dispatchEvent(new Event('resize')))
  m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.anisotropy=8
  return m
 }

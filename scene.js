@@ -9,7 +9,7 @@ export const renderer=new T.WebGLRenderer({canvas:document.querySelector('#view'
 const camera=new T.PerspectiveCamera(15,16/9,.1,120),scene=new T.Scene()
 export const controls=new OrbitControls(camera,renderer.domElement)
 controls.enabled=true;controls.minDistance=1.8;controls.maxDistance=60;controls.maxPolarAngle=1.58;controls.enablePan=false
-const sky=new T.TextureLoader().load('/storm.png',()=>opts.dirty=true)
+const sky=new T.TextureLoader().load(import.meta.env.BASE_URL+'storm.png',()=>opts.dirty=true)
 const u={sky:{value:sky},time:{value:0},day:{value:0},season:{value:0},scale:{value:1},light:{value:1},tint:{value:V(1,1,1)}}
 let bg=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:`
  varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}`,fragmentShader:`
@@ -48,7 +48,9 @@ key.position.set(-6,8,2.7)
 rim.position.set(-4,3,-6)
 pedestal(scene)
 const updateShip=ship(scene),updateWater=ocean(scene,u)
-const storm=weather(scene,u),fire=artillery(scene.getObjectByName("BlackPearl"),u)
+const boat=scene.getObjectByName("BlackPearl")
+const storm=weather(scene,u),fire=artillery(boat,u)
+export const guns=boat.userData.guns
 export const opts={manual:false,storm:true,fire:true,free:false,auto:false,speed:1,day:0,season:0,low:false,dirty:true}
 export const bowReady=scene.getObjectByName("BlackPearl").userData.figureheadReady.then(model=>{opts.dirty=true;return model})
 controls.addEventListener('start',()=>{if(!opts.free)opts.manual=true})
@@ -58,13 +60,17 @@ export function detail(i){
  trackBow=i===1
  if(!i)return reset()
  const [x,y,z,dx,dy,dz]=[
- [],[-4.608,.894,0,-1.61,.22,6.45],[-.68,.99,.74,-3.6,1.5,10.2],[2.4,1.63,0,6.63,1.64,7.42],[-.48,1.3,0,3.95,8.07,5.46],[4.48,2.3,.68,-2.64,1.9,17.64]
+ [],[-4.608,.894,0,-1.61,.22,6.45],[-.68,.99,.74,-3.6,1.5,10.2],[2.4,1.63,0,6.63,1.64,7.42],[-.48,1.3,0,3.95,8.07,5.46],[3.88,2.04,1.32,-5.52,2,21.55]
  ][i]
  camera.clearViewOffset();controls.target.set(x,y,z);camera.position.set(x+dx,y+dy,z+dz);controls.update()
 }
 export function reset(){
  trackBow=false
- camera.clearViewOffset();controls.target.set(0,2,0);camera.position.set(-13,8,31);controls.update()
+ // Elevated bow-quarter view. Keep the full plinth in frame during an orbit.
+ camera.clearViewOffset()
+ controls.target.set(0,2,0)
+ camera.position.set(-32.9,20.2,35.4)
+ controls.update()
 }
 export function evaluateScene(t,seed=1715){
  let {free,low}=opts,d=free?opts.day:0,s=free?opts.season:0

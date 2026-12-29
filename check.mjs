@@ -12,7 +12,8 @@ if(!(await page.title()).includes('黑珍珠号'))throw Error('Wrong page')
 async function shot(n){await page.waitForTimeout(520);await page.screenshot({path:'checks/'+n+'.jpg',quality:93})}
 await shot(process.env.URL?'production':'home')
 if(process.env.URL){
- await page.click('#begin');await page.waitForTimeout(660);await page.keyboard.press('Space')
+ if(await page.isVisible('#begin'))await page.click('#begin')
+ await page.waitForTimeout(660);await page.keyboard.press('Space')
  if(+await page.inputValue('#seek')<=0)throw Error('Playback')
  await page.keyboard.press('Space')
  await page.mouse.move(824,452);await page.mouse.down();await page.mouse.move(1132,509,{steps:6});await page.mouse.up()
@@ -23,6 +24,8 @@ if(process.env.URL){
  await page.click('#settings');await page.selectOption('#storm',{index:1});await page.selectOption('#fire',{index:1})
  await page.keyboard.press('Space')
  await page.click('#orbit')
+ if(await page.isVisible('#panel'))throw Error('Free view opened the settings panel')
+ await page.click('#settings')
  let before=+await page.inputValue('#seek')
  await page.waitForTimeout(740)
  let after=+await page.inputValue('#seek')
@@ -45,7 +48,7 @@ for(let v of [17.08,17,0,9,13,8,21,8,25,30]){
 }
  await shot(v===8&&globalThis.repeat?'back8':v);if(v===8)globalThis.repeat=true
 }
-await page.click('#orbit');await page.click('#x')
+await page.click('#orbit');await page.click('#spin')
 await page.evaluate(()=>{let {controls,draw}=testScene;controls.object.position.set(14,9,-29);controls.update();draw()})
 await shot('rear')
 for(let i of [1,2,3,4,5]){

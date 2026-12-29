@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 // The pivot is local to the hull. Keep the same transform across all detail levels.
 export const bowPivot=new T.Vector3(-3.982,.914,0)
 export async function mountFigurehead(boat){
- const {scene}=await new GLTFLoader().loadAsync('/figurehead.glb')
+ const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'figurehead.glb')
  const lod=new T.LOD()
  lod.name='FigureheadLOD'
  lod.position.copy(bowPivot)

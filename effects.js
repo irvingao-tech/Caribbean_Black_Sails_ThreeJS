@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {add,V,random,texture,smooth} from './model'
+import {strikes,volleyPeriod} from './cues'
 
 function lightning(seed,x,lean){
  const rand=random(seed)
@@ -52,11 +53,10 @@ export function weather(scene,u){
  rain.frustumCulled=false;rain.renderOrder=6
  return (t,low,storm)=>{
   rain.visible=storm;geo.setDrawRange(0,low?3000:a.length/3)
-  const times=[1.64,5.72,10.7,14.54,17.02,19.46,23.7,27.94]
-  let i=times.findLastIndex(v=>v<=t),age=t-times[i]
-  const bolt=bolts[[1,0,2,0,1,2,0,1][i]??0]
+  const strike=strikes.findLast(s=>s.time<=t),age=t-(strike?.time??0)
+  const bolt=bolts[strike?.bolt??0]
   u.bolt.value=bolt.map;u.strike.value=bolt.x
-  return u.flash.value=storm&&i>=0?Math.exp(-age*6.5)*smooth(0,.036,age)+.42*Math.exp(-(((age-.21)/.074)**2)):0
+  return u.flash.value=storm&&strike?Math.exp(-age*6.5)*smooth(0,.036,age)+.42*Math.exp(-(((age-.21)/.074)**2)):0
  }
 }
 
@@ -82,7 +82,7 @@ export function artillery(boat,u){
  uniform float time,scale;
  varying vec4 paint;varying float style;varying vec2 seed;
  void main(){
- float t=mod(time-delay,5.);style=kind;seed=salt.xy;
+ float t=mod(time-delay,${volleyPeriod.toFixed(1)});style=kind;seed=salt.xy;
  float life=kind<.5?.23:kind<1.5?.48:1.47;
  if(t>life){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
  float f=t/life,fade=1.-f;
@@ -123,9 +123,9 @@ export function artillery(boat,u){
  shots.frustumCulled=false;shots.renderOrder=5
  return (t,on)=>{
   shots.visible=on
-  let best=5,active
+  let best=volleyPeriod,active
   for(const g of guns){
-   const age=(t-g.delay+5)%5
+   const age=(t-g.delay+volleyPeriod)%volleyPeriod
    if(age<best){best=age;active=g}
   }
   lamp.intensity=on?5.8*(1-smooth(.015,.235,best)):0

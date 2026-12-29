@@ -1,12 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>黑珍珠号 · 加勒比海盗 · 黑帆之下</title><link rel="stylesheet" href="/style.css"></head>
 <body><main id="frame"><canvas id="view"></canvas><div id="fade"></div>
 <div id="ui">
-<header><div class="brand"><svg viewBox="-32 -32 64 64" id="rose"><circle r="22"/><circle r="25" stroke-dasharray="1 3"/></svg>一景一电影 <b></b> <em>05</em></div>
-<nav><button id="follow" hidden title="恢复故事镜头 · R">恢复镜头</button><button id="orbit" title="自由展示"><i data-lucide="orbit"></i>自由展示</button><b></b>
-<button id="settings" title="放映设置"><i data-lucide="sliders-horizontal"></i></button><button id="capture" title="录制"><i data-lucide="video"></i></button><button id="full" title="全屏"><i data-lucide="maximize"></i></button></nav></header>
-<section id="caption"><small>THE &nbsp; BLACK &nbsp; PEARL</small><h1>加勒比海盗</h1><h2>黑帆之下</h2><div class="rule"><span>✦</span></div><p id="words"></p><button id="begin"><i data-lucide="play"></i>播放故事</button></section>
+<header><div class="brand"><svg viewBox="-32 -32 64 64" id="rose" aria-hidden="true"><circle r="22"/><circle r="25" stroke-dasharray="1 3"/></svg>
+<div id="language" role="group" aria-label="语言"><button lang="zh-CN" data-lang="zh" aria-pressed="true">中文</button><b></b><button lang="en" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div></div>
+<nav><button id="follow" hidden data-msg="follow">恢复镜头</button><button id="spin" hidden><i data-lucide="rotate-3d"></i><span></span></button>
+<button id="orbit"><i data-lucide="orbit"></i><span>自由展示</span></button><b></b>
+<button id="settings" data-tip="settings"><i data-lucide="sliders-horizontal"></i></button><button id="capture" data-tip="capture"><i data-lucide="video"></i></button><button id="full" data-tip="full"><i data-lucide="maximize"></i></button></nav></header>
+<section id="caption"><small>THE &nbsp; BLACK &nbsp; PEARL</small><h1 data-msg="title">加勒比海盗</h1><h2 data-msg="subtitle">黑帆之下</h2><div class="rule"><span>✦</span></div><p id="words"></p></section>
+<button id="begin" hidden><i data-lucide="volume-2"></i><span data-msg="enable">开启声音</span></button>
 <aside id="panel" hidden></aside>
-<footer><button id="play" title="播放 / 暂停 · 空格"></button><button id="restart" title="从头重播"><i data-lucide="rotate-ccw"></i></button>
+<footer><button id="play" data-tip="play"></button><button id="restart" data-tip="restart"><i data-lucide="rotate-ccw"></i></button>
 <time id="time">00:00</time><div class="track"><input type="range" id="seek" min="0" max="30" step=".01" value="0" aria-label="故事进度"></div><time>00:30</time>
-<button id="loop" title="淡黑循环"><i data-lucide="repeat"></i></button><b></b><button id="cc" title="字幕"><i data-lucide="captions"></i></button><button id="hide" title="隐藏界面 · H"><i data-lucide="eye"></i></button></footer>
-</div><button id="show" hidden>显示界面</button></main><script type="module" src="/main.js"></script></body></html>
+<button id="sound"></button><button id="loop"><i data-lucide="repeat"></i></button><b></b><button id="cc" data-tip="cc"><i data-lucide="captions"></i></button><button id="hide" data-tip="hide"><i data-lucide="eye"></i></button></footer>
+</div><button id="show" data-msg="show" hidden>显示界面</button></main><script type="module" src="/main.js"></script></body></html>
