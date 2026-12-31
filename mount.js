@@ -1,18 +1,53 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import previewURL from './.web/bow.glb'
 
 // The pivot is local to the hull. Keep the same transform across all detail levels.
 export const bowPivot=new T.Vector3(-3.982,.914,0)
 export async function mountFigurehead(boat){
- const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'figurehead.glb')
+ let preview
+ try{
+  preview=await loadBow(previewURL,true)
+  boat.add(preview)
+  performance.mark('bow-preview')
+  window.dispatchEvent(new Event('resize'))
+ }catch(error){console.warn('Figurehead preview unavailable',error)}
+ let full
+ try{
+  full=await loadBow(import.meta.env.BASE_URL+'figurehead.glb',false)
+ }catch(error){
+  if(!preview)throw error
+  console.warn('Keeping figurehead preview',error)
+  return preview
+ }
+ boat.add(full)
+ performance.mark('bow-full')
+ if(preview){
+  boat.remove(preview)
+  preview.traverse(o=>{
+   if(!o.isMesh)return
+   o.geometry.dispose()
+   for(const value of Object.values(o.material))if(value?.isTexture)value.dispose()
+   o.material.dispose()
+  })
+ }
+ return full
+}
+
+async function loadBow(url,preview){
+ const {scene}=await new GLTFLoader().loadAsync(url)
  const lod=new T.LOD()
  lod.name='FigureheadLOD'
  lod.position.copy(bowPivot)
- const close=scene.getObjectByName('Close')
- const bounds=new T.Box3().setFromObject(close,true)
+ const bounds=new T.Box3()
+ if(preview){
+  const {min,max}=scene.getObjectByName('Distant').userData.bounds
+  bounds.min.fromArray(min);bounds.max.fromArray(max)
+ }else bounds.setFromObject(scene.getObjectByName('Close'),true)
  const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3())
  const scale=1.21/size.y
- for(const [name,range] of [['Close',0],['Medium',10],['Distant',23]]){
+ const levels=preview?[['Distant',0]]:[['Close',0],['Medium',10],['Distant',23]]
+ for(const [name,range] of levels){
   const pivot=new T.Group(),model=scene.getObjectByName(name)
   pivot.add(model)
   model.position.sub(center)
@@ -37,6 +72,5 @@ export async function mountFigurehead(boat){
   })
   lod.addLevel(pivot,range,.08)
  }
- boat.add(lod)
  return lod
 }

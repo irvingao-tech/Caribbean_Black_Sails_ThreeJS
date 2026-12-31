@@ -26,7 +26,16 @@ export function soundCues(guns){
 
 export function createSound(guns){
  const cues=soundCues(guns),buffers={}
- let ctx,master,loading,run,music
+ const track=new Audio(musicURL)
+ track.loop=true
+ track.preload='auto'
+ let ctx,master,loading,run,musicLevel,musicVolume,musicStarted=false
+
+ async function loadEffect(name){
+  const response=await fetch(import.meta.env.BASE_URL+'audio/'+name+'.mp3')
+  if(!response.ok)throw Error('音效加载失败 · '+name)
+  buffers[name]=await ctx.decodeAudioData(await response.arrayBuffer())
+ }
 
  // A blocked autoplay attempt can be resumed by the first user gesture.
  async function enable(){
@@ -39,15 +48,31 @@ export function createSound(guns){
    master.attack.value=.004
    master.release.value=.2
    master.connect(ctx.destination)
+   musicLevel=ctx.createGain()
+   musicLevel.gain.value=0
+   ctx.createMediaElementSource(track).connect(musicLevel).connect(master)
   }
-  const resumed=ctx.resume()
-  const files=new Set(['music','storm',...cues.map(c=>c.name)])
-  loading??=Promise.all([...files].map(async name=>{
-   const response=await fetch(name==='music'?musicURL:import.meta.env.BASE_URL+'audio/'+name+'.mp3')
-   if(!response.ok)throw Error('音效加载失败 · '+name)
-   buffers[name]=await ctx.decodeAudioData(await response.arrayBuffer())
-  })).catch(error=>{loading=null;throw error})
-  await Promise.all([loading,resumed])
+  const files=new Set(['storm',...cues.map(c=>c.name)])
+  loading??=Promise.allSettled([...files].map(loadEffect))
+  await ctx.resume()
+ }
+
+ // Only export needs every sound available before its first frame.
+ async function prepareRecording(){
+  const results=await loading
+  const failed=results.find(r=>r.status==='rejected')
+  if(failed){loading=null;throw failed.reason}
+  if(track.error)throw Error('音乐加载失败')
+  if(track.readyState<3)await new Promise((resolve,reject)=>{
+   const done=()=>{
+    track.removeEventListener('canplay',done)
+    track.removeEventListener('error',done)
+    if(track.error)reject(Error('音乐加载失败'))
+    else resolve()
+   }
+   track.addEventListener('canplay',done)
+   track.addEventListener('error',done)
+  })
  }
 
  function stopEffects(){
@@ -60,26 +85,22 @@ export function createSound(guns){
 
  function stop(){
   stopEffects()
-  if(!music)return
-  music.level.gain.setTargetAtTime(0,ctx.currentTime,.008)
-  music.source.stop(ctx.currentTime+.05)
-  music=null
+  musicStarted=false
+  track.pause()
  }
 
  // Keep the original tempo and let the full track span multiple 30 s scenes.
  function score(position,volume){
-  if(!music){
-   const source=ctx.createBufferSource(),level=ctx.createGain()
-   source.buffer=buffers.music
-   source.loop=true
-   source.connect(level).connect(master)
-   level.gain.value=0
-   source.start(0,position%source.buffer.duration)
-   music={source,level}
+  if(!musicStarted&&!track.error){
+   musicStarted=true
+   track.currentTime=position%(track.duration||Infinity)
+   track.play().catch(error=>{
+    if(error.name!=='AbortError')console.warn('音乐播放失败',error)
+   })
   }
-  if(music.volume!==volume){
-   music.volume=volume
-   music.level.gain.setTargetAtTime(volume*.48,ctx.currentTime,.05)
+  if(musicVolume!==volume){
+   musicVolume=volume
+   musicLevel.gain.setTargetAtTime(volume*.48,ctx.currentTime,.05)
   }
  }
 
@@ -124,10 +145,9 @@ export function createSound(guns){
    fire.gain.value=+opts.fire
    // Align the loudest splash (after its approach) to the bow strike at any speed.
    const queue=cues.map(c=>c.lead?{...c,time:c.time-c.lead*speed/c.rate}:c)
-    .filter(c=>c.time+buffers[c.name].duration*speed/c.rate>t)
     .sort((a,b)=>a.time-b.time)
-   run={speed,sources:new Set(),bus,weather,fire,wind,index:0,queue}
-   voice(run,{name:'storm',time:0,rate:1,gain:.47},t,now)
+   run={speed,sources:new Set(),bus,weather,fire,wind,index:0,queue,
+    pending:[{name:'storm',time:0,rate:1,gain:.47}]}
   }
   run.last=t
   run.now=now
@@ -142,7 +162,12 @@ export function createSound(guns){
   adjust('wind',t>8&&t<22 ? .58 : 1,.38)
   // Schedule ahead on the audio clock even if the renderer drops a frame.
   while(run.index<run.queue.length&&run.queue[run.index].time<t+.25*speed){
-   voice(run,run.queue[run.index++],t,now)
+   run.pending.push(run.queue[run.index++])
+  }
+  for(let i=run.pending.length-1;i>=0;i--){
+   if(!buffers[run.pending[i].name])continue
+   voice(run,run.pending[i],t,now)
+   run.pending.splice(i,1)
   }
  }
 
@@ -151,5 +176,5 @@ export function createSound(guns){
   master.connect(output)
   return {track:output.stream.getAudioTracks()[0],disconnect:()=>master.disconnect(output)}
  }
- return {enable,sync,stop,recording,get blocked(){return ctx?.state==='suspended'}}
+ return {enable,sync,stop,recording,prepareRecording,get blocked(){return ctx?.state==='suspended'}}
 }

@@ -27,9 +27,10 @@ try{
  // Meter the project's own output only. No microphone or desktop capture.
  await page.addInitScript(()=>{
   window.musicStarts=0
-  const start=AudioBufferSourceNode.prototype.start
-  AudioBufferSourceNode.prototype.start=function(...args){
-   if(this.buffer?.duration>30)window.musicStarts++
+  const start=HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play=function(...args){
+   window.musicStarts++
+   window.track=this
    return start.apply(this,args)
   }
   const create=AudioContext.prototype.createDynamicsCompressor
@@ -87,6 +88,7 @@ try{
  await silent()
  await page.click('#play')
  await audible()
+ await page.waitForFunction(()=>window.track?.currentTime>=17&&!window.track.paused)
  const starts=await page.evaluate(()=>window.musicStarts)
  assert(starts>0)
  await page.waitForFunction(()=>+document.querySelector('#seek').value<3)

@@ -1,4 +1,5 @@
 import {bowPivot} from './mount'
+import skyURL from './.web/storm.webp'
 import {weather,artillery} from './effects'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
@@ -9,7 +10,7 @@ export const renderer=new T.WebGLRenderer({canvas:document.querySelector('#view'
 const camera=new T.PerspectiveCamera(15,16/9,.1,120),scene=new T.Scene()
 export const controls=new OrbitControls(camera,renderer.domElement)
 controls.enabled=true;controls.minDistance=1.8;controls.maxDistance=60;controls.maxPolarAngle=1.58;controls.enablePan=false
-const sky=new T.TextureLoader().load(import.meta.env.BASE_URL+'storm.png',()=>opts.dirty=true)
+const sky=new T.TextureLoader().load(skyURL,()=>opts.dirty=true)
 const u={sky:{value:sky},time:{value:0},day:{value:0},season:{value:0},scale:{value:1},light:{value:1},tint:{value:V(1,1,1)}}
 let bg=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:`
  varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}`,fragmentShader:`

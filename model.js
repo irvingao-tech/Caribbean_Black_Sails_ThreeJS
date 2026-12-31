@@ -1,4 +1,7 @@
 import {mountFigurehead} from './mount'
+import oakURL from './.web/oak.webp'
+import canvasURL from './.web/canvas.webp'
+import flagURL from './.web/flag.webp'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const V=(...a)=>new T.Vector3(...a), pi=Math.PI,{sin,cos,pow}=Math
@@ -17,11 +20,11 @@ export const grain=texture((c,n)=>{
 })
 export const mat=(color,extra={})=>new T.MeshPhongMaterial({color,map:grain,bumpMap:grain,bumpScale:.012,specular:0x555965,shininess:24,side:T.DoubleSide,...extra})
 function surface(file) {
- let m=new T.TextureLoader().load(import.meta.env.BASE_URL+file+'.png',()=>window.dispatchEvent(new Event('resize')))
+ let m=new T.TextureLoader().load(file,()=>window.dispatchEvent(new Event('resize')))
  m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.anisotropy=8
  return m
 }
-const oak=surface('oak'),linen=surface('canvas')
+const oak=surface(oakURL),linen=surface(canvasURL)
 function pbr(color,map,metalness,roughness,bumpScale){
  let m=new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale,roughness,metalness,side:T.DoubleSide,roughnessMap:grain})
  return m
@@ -276,8 +279,8 @@ export function ship(scene){
  let geo=new T.TubeGeometry(path,12,r,4);mesh(boat,geo,rope);lines.push({geo,base:geo.attributes.position.array.slice(),d})
  }
  // Only sample the painted flag from the supplied concept. UVs follow the hoist.
- const flagMap=surface('reference')
- flagMap.offset.set(1234/1672,1-104/941);flagMap.repeat.set(185/1672,83/941)
+ const flagMap=surface(flagURL)
+ flagMap.wrapS=flagMap.wrapT=T.ClampToEdgeWrapping
  function cloth(x,y,w,h,k,flag=false){
  let geo=new T.PlaneGeometry(1,1,48,32),m=flag?mat(0xe9e7e0,{map:flagMap,specular:0x141418}):mat([0x262833,0x292b34,0x222329][k],{shininess:13,specular:0x575965})
  let mask=texture((c,n)=>{

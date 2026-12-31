@@ -20,6 +20,10 @@ npm run preview -- --host 127.0.0.1 --port 27185
 
 访问终端显示的地址。推送到 main 后，GitHub Actions 会自动运行测试、构建并将 dist 发布至 GitHub Pages。构建结果使用相对路径，需通过 HTTP 服务访问。
 
+开发和构建时，Vite 会在 .web 目录自动生成 WebP 贴图和船首像预览。网页优先加载天空、船帆、木纹和船首像的远景网格，随后将预览换成完整三档模型。音乐通过浏览器流式播放，音效分别解码，录制带声音的视频时会等待音轨准备好。
+
+构建后运行 `node check-loading.mjs`，用全新的 Chrome 上下文模拟 10 Mbps 下载和 60 毫秒延迟。命令末尾可追加线上网址。输出包含首次绘制、船首像预览、点击解锁、音乐开始和完整模型装入的时间，单位为毫秒。
+
 ## 操作
 
 - 左上角罗盘旁可切换中文和英文，浏览器会记住上次选择。界面、字幕和录制文案随语言切换。
@@ -33,7 +37,7 @@ npm run preview -- --host 127.0.0.1 --port 27185
 ## 工程及素材
 
 - main.js 负责交互、时钟和选项。language.js 管理中英文文案。scene.js 中 evaluateScene(time, seed) 按秒重建画面，使用固定随机种子 1715。model.js 创建船体、台座、弧形首柱、三道回弯栏杆、斜撑、火炮、帆索和吊灯。mount.js 装配雕像，figurehead.js 仅供模型加载失败时备用。ocean.js 控制海面、飞沫和触腕动作。tentacle.js 沿触腕曲线生成皮肤、褶皱和两排交错的凹形吸盘。effects.js 负责闪电、雨线、炮口火焰、烟雾、火星和局部照明。record.js 负责用户发起的采集。
-- public/reference.png 是用户提供的原始概念图副本，仅在旗布网格上用 UV 和透明遮罩采样旗面。其他几何在代码中生成。public/storm.png、oak.png、canvas.png 是本项目用 ImageGen 生成的云层、风化木材和黑帆纹理。未使用电影片段或电影原声。
+- public/reference.png 是用户提供的原始概念图副本，构建时只提取旗面区域作为旗布贴图。其他几何在代码中生成。public/storm.png、oak.png、canvas.png 是本项目用 ImageGen 生成的云层、风化木材和黑帆纹理。未使用电影片段或电影原声。
 - waves.js 用八组方向波计算涌浪、船体姿态和撞浪时刻。spectrum.js 在 CPU 上进行 128×128 二维逆快速傅里叶变换，生成风浪高度、坡度与汇聚程度。ocean.js 用 WebGL 2 绘制细浪、反光和白沫。多尺度水面和浪峰挤压的处理参考了 [Spiri0 的海洋项目](https://github.com/Spiri0/Threejs-WebGPU-IFFT-Ocean)。
 - 背景音乐来自项目提供的 sound/fcfaf24821534a0c802422c0890c5e9a.mp3。public/audio 下的风雨、雷声、海浪和舰炮声由 Sound 生成并经剪辑混音。雷声按 cues.js 中的闪电时刻延迟 0.16 至 1.24 秒，拍水声按船首撞浪强度变化，炮声使用模型中各炮的开火时间和位置。
 - Three.js 和 Vite 采用 MIT 许可，Lucide 图标依其 ISC/MIT 许可，Playwright 采用 Apache-2.0 许可。依赖版本见 package-lock.json。

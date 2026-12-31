@@ -24,11 +24,12 @@ function showSound(){
  $('sound').setAttribute('aria-label',$('sound').title)
  icons()
 }
-async function enableSound(){
+async function enableSound(forRecording=false){
  try{
   const ready=sound.enable()
   if(sound.blocked)showSound()
   await ready
+  if(forRecording)await sound.prepareRecording()
   audioReady=true;showSound()
  }
  catch(error){
@@ -43,7 +44,7 @@ $('sound').onclick=()=>{
  else enableSound()
  showSound()
 }
-$('begin').onclick=enableSound
+$('begin').onclick=()=>enableSound()
 function unlock(e){
  if(!muted&&sound.blocked&&!e.target.closest?.('#begin,#sound')&&e.code!=='KeyM')enableSound()
 }
@@ -194,7 +195,7 @@ async function start(){
  try{
  if(withSound){
   button.disabled=true
-  await enableSound()
+  await enableSound(true)
   if(mode!=='capture'||$('start')!==button)return
   button.disabled=false
   if(!audioReady){message('status','noAudio');return}
